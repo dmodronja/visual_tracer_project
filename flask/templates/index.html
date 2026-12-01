@@ -78,22 +78,21 @@
 				// Disegna il marker sulla mappa se la coordinata è cambiata
 				if (coordStringa !== ultimaCoordinataStringa) {
 					var marker = L.marker(coord).addTo(map);
-            
-					// CONTROLLO NOVITÀ: Verifica se questo è l'ultimo elemento dell'array 'data'
+					var nomeDns = nodo.dns ? nodo.dns : "non disponibile";
+
+					// Ultimo nodo: marker ROSSO tramite filtro CSS (ruota la tonalità di 140 gradi)
 					if (index === data.length - 1) {
-					// Trasforma il marker predefinito in ROSSO usando un filtro CSS (ruota la tonalità di 140 gradi)
 						marker._icon.style.filter = "hue-rotate(140deg) saturate(200%)";
-                
-						marker.bindPopup(`<b>🎯 DESTINAZIONE</b><br>Città: ${nodo.city}<br>IP: ${nodo.ip}`);
+						marker.bindPopup(`<b>${nodo.city}</b><br>IP: ${nodo.ip}<br>Nome DNS: ${nomeDns}`);
 					} else {
-                // Marker standard per i salti intermedi
-						marker.bindPopup(`<b>Salto #${index + 1}</b><br>Città: ${nodo.city}<br>IP: ${nodo.ip}`);
+						// Marker standard per i salti intermedi
+						marker.bindPopup(`<b>Salto #${index + 1}</b><br>Città: ${nodo.city}<br>IP: ${nodo.ip}<br>Nome DNS: ${nomeDns}`);
 					}
-            
-				markersGroup.push(marker);
-				ultimaCoordinataStringa = coordStringa;
-			}
-		});
+
+					markersGroup.push(marker);
+					ultimaCoordinataStringa = coordStringa;
+				}
+				});
 
     // Disegna la linea continua tra i nodi
     currentPolyline = L.polyline(coordinateNodi, {color: 'blue', weight: 4, opacity: 0.7}).addTo(map);

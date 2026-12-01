@@ -212,7 +212,7 @@ def localizza_salto(salto, hostname, utente, ancora, in_internet, destinazione=F
                 return None
             return {
                 "lat": utente[0], "lon": utente[1], "luogo": "MyCity (mia LAN)",
-                "nota": None, "paese": None, "ancora": True, "ip": ip,
+                "nota": None, "paese": None, "ancora": True, "ip": ip, "dns": None,
             }
         # Dopo Internet (o CGNAT 100.64.0.0/10): rete interna del provider,
         # posizionata sull'ultimo punto affidabile
@@ -220,7 +220,7 @@ def localizza_salto(salto, hostname, utente, ancora, in_internet, destinazione=F
             return None
         return {
             "lat": riferimento["lat"], "lon": riferimento["lon"], "luogo": "Rete interna del provider",
-            "nota": None, "paese": None, "ancora": False, "ip": ip,
+            "nota": None, "paese": None, "ancora": False, "ip": ip, "dns": None,
         }
 
     geo = geolocalizza_geoip(ip)
@@ -271,7 +271,7 @@ def localizza_salto(salto, hostname, utente, ancora, in_internet, destinazione=F
                 candidato = {
                     "lat": geo["lat"], "lon": geo["lon"],
                     "luogo": f"{paese}, città sconosciuta",
-                    "nota": "solo il Paese è noto",
+                    "nota": "",
                     "paese": geo["paese"], "ancora": False,
                 }
 
@@ -285,14 +285,15 @@ def localizza_salto(salto, hostname, utente, ancora, in_internet, destinazione=F
         if distanza_km(utente[0], utente[1], candidato["lat"], candidato["lon"]) > limite:
             nota = f"{candidato['luogo']} incompatibile con RTT di {salto['rtt']} ms"
             if destinazione:
-                nota += "; probabile CDN/anycast servita da un nodo vicino"
+                nota += "; probabile CDN / anycast."
             candidato.update({
                 "lat": riferimento["lat"], "lon": riferimento["lon"],
-                "luogo": f"Entro {round(limite)} km dall'utente",
+                "luogo": f"Entro {round(limite)} km da qui.",
                 "nota": nota, "ancora": False,
             })
 
-    candidato["ip"] = f"{ip} ({hostname})" if hostname else ip
+    candidato["ip"] = ip
+    candidato["dns"] = hostname
     return candidato
 
 # Esegue tracert leggendo l'output riga per riga.
@@ -401,6 +402,7 @@ def traceroute(target):
                 "lon": info["lon"],
                 "city": f"{info['luogo']} ({'; '.join(note)})" if note else info["luogo"],
                 "ip": info["ip"],
+                "dns": info.get("dns"),
             })
         return percorso_geografico
     finally:
